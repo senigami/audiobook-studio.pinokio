@@ -1,4 +1,5 @@
 /Memory
+/app
 .DS_Store
 /docs/*
 !/docs/decisions/
