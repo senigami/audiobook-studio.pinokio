@@ -1,0 +1,5 @@
+/Memory
+.DS_Store
+/docs/*
+!/docs/decisions/
+!/docs/decisions/**
