@@ -1,7 +1,7 @@
 const isWindows = process.platform === "win32"
 
 module.exports = {
-  version: "3.7",
+  version: "5.0",
   title: "Audiobook Studio",
   description: "Local-first AI audiobook production with voice cloning and chapter repair tools. This is the easiest way to install locally, including an optional demo voice library so you can start exploring right away. Live demo: senigami.github.io/audiobook-studio",
   icon: "icon.png",
