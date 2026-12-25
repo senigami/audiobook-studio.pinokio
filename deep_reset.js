@@ -1,0 +1,47 @@
+const isWindows = process.platform === "win32"
+
+// Deep reset removes the rebuildable environments only:
+//   app/venv, app/.pinokio-python311, app/frontend/node_modules, env/
+//   and the XTTS environment (XTTS_ENV_DIR, else TTS_ENV_DIR, else ~/xtts-env,
+//   the same lookup as the app's run.sh and run.ps1).
+// It never touches the app checkout or the library inside it (projects/,
+// voices/, the database). The XTTS environment is removed only when it holds a
+// pyvenv.cfg, so a mistyped XTTS_ENV_DIR cannot delete an ordinary folder.
+// Start or Re-run install rebuilds everything through the app's own setup.
+
+const deepResetWindows = [
+  "powershell -NoProfile -NoLogo -ExecutionPolicy Bypass -Command \"",
+  "function Get-Size($p) { $b = (Get-ChildItem -LiteralPath $p -Recurse -Force -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum; if (-not $b) { $b = 0 }; '{0:N2} GB' -f ($b / 1GB) };",
+  "Write-Host 'Deep reset: removing the Audiobook Studio environments. Your projects, voices and database in app/ are kept.';",
+  "foreach ($d in @('app\\venv', 'app\\.pinokio-python311', 'app\\frontend\\node_modules', 'env')) { if (Test-Path -LiteralPath $d) { Write-Host ('Removing ' + $d + ' (' + (Get-Size $d) + ')'); Remove-Item -LiteralPath $d -Recurse -Force } else { Write-Host ('Not found, skipping ' + $d) } };",
+  "$x = if ($env:XTTS_ENV_DIR) { $env:XTTS_ENV_DIR } elseif ($env:TTS_ENV_DIR) { $env:TTS_ENV_DIR } else { Join-Path $HOME 'xtts-env' };",
+  "if (Test-Path -LiteralPath (Join-Path $x 'pyvenv.cfg')) { if ((Resolve-Path -LiteralPath $x).Path -eq (Resolve-Path -LiteralPath $HOME).Path) { Write-Host ('Skipping ' + $x + ': it is your home folder.') } else { Write-Host ('Removing the XTTS environment ' + $x + ' (' + (Get-Size $x) + ')'); Remove-Item -LiteralPath $x -Recurse -Force } }",
+  "elseif (Test-Path -LiteralPath $x) { Write-Host ('Skipping ' + $x + ': it has no pyvenv.cfg, so it does not look like the XTTS environment. Left alone.') }",
+  "else { Write-Host ('Not found, skipping ' + $x) };",
+  "Write-Host 'Deep reset complete. Click Start (or Re-run install) to rebuild the environments. The XTTS packages download again, which takes a while.'",
+  "\"",
+].join(" ")
+
+const deepResetLinux = [
+  "echo 'Deep reset: removing the Audiobook Studio environments. Your projects, voices and database in app/ are kept.';",
+  "for d in app/venv app/.pinokio-python311 app/frontend/node_modules env; do if [ -d \"$d\" ]; then echo \"Removing $d ($(du -sh \"$d\" 2>/dev/null | cut -f1))\"; rm -rf \"$d\"; else echo \"Not found, skipping $d\"; fi; done;",
+  "x=\"$XTTS_ENV_DIR\"; [ -n \"$x\" ] || x=\"$TTS_ENV_DIR\"; [ -n \"$x\" ] || x=\"$HOME/xtts-env\";",
+  "if [ -f \"$x/pyvenv.cfg\" ]; then",
+  "if [ \"$(cd \"$x\" && pwd -P)\" = \"$(cd \"$HOME\" && pwd -P)\" ]; then echo \"Skipping $x: it is your home folder.\";",
+  "else echo \"Removing the XTTS environment $x ($(du -sh \"$x\" 2>/dev/null | cut -f1))\"; rm -rf \"$x\"; fi;",
+  "elif [ -e \"$x\" ]; then echo \"Skipping $x: it has no pyvenv.cfg, so it does not look like the XTTS environment. Left alone.\";",
+  "else echo \"Not found, skipping $x\"; fi;",
+  "echo 'Deep reset complete. Click Start (or Re-run install) to rebuild the environments. The XTTS packages download again, which takes a while.'",
+].join(" ")
+
+module.exports = {
+  run: [
+    {
+      method: "shell.run",
+      params: {
+        path: ".",
+        message: [isWindows ? deepResetWindows : deepResetLinux],
+      },
+    },
+  ],
+}

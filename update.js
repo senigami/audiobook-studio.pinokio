@@ -1,6 +1,38 @@
 const isWindows = process.platform === "win32"
-const updateCommandWindows = `powershell -NoProfile -NoLogo -ExecutionPolicy Bypass -Command "git -C app pull --ff-only; if (-not (Test-Path '.\\app\\run.ps1')) { throw 'Audiobook Studio update cannot continue: app\\run.ps1 was not found. Run Reset, then Install again.' }; & '.\\app\\run.ps1' -SetupOnly"`
-const updateCommandLinux = `git -C app pull --ff-only; test -f ./app/run.sh || { echo 'Audiobook Studio update cannot continue: app/run.sh was not found. Run Reset, then Install again.'; exit 1; }; bash ./app/run.sh --setup-only`
+
+// Update the app checkout in app/ and rerun the app's own setup.
+// Order: refuse a checkout with local edits, fetch, fast-forward, report the
+// previous and new commit, then run setup. Safe to rerun: a second run after a
+// failed setup finds the code already current and retries setup only.
+
+const updateCommandWindows = [
+  "powershell -NoProfile -NoLogo -ExecutionPolicy Bypass -Command \"",
+  "if (-not (Test-Path 'app/.git')) { Write-Host 'Update stopped: Audiobook Studio is not installed (app/.git was not found). Run Install first.'; exit 1 };",
+  "$dirty = git -C app status --porcelain --untracked-files=no; if ($LASTEXITCODE -ne 0) { Write-Host 'Update stopped: git could not read the app/ checkout.'; exit 1 };",
+  "if ($dirty) { Write-Host 'Update stopped: files in the app/ checkout were changed locally, so updating could overwrite them. Nothing was changed.'; git -C app status --short --untracked-files=no; Write-Host 'Undo or save those changes (for example: git -C app stash), then run Update again.'; exit 1 };",
+  "$prev = git -C app rev-parse --short HEAD;",
+  "git -C app fetch --prune origin; if ($LASTEXITCODE -ne 0) { Write-Host ('Update stopped: could not download updates. Still on ' + $prev + '. Check your connection and run Update again.'); exit 1 };",
+  "git -C app merge --ff-only '@{u}'; if ($LASTEXITCODE -ne 0) { Write-Host ('Update stopped: app/ (at ' + $prev + ') cannot move straight to the published version. Nothing was changed.'); exit 1 };",
+  "$new = git -C app rev-parse --short HEAD;",
+  "if ($prev -eq $new) { Write-Host ('Audiobook Studio code is already up to date at ' + $new + '.') } else { Write-Host ('Updated Audiobook Studio from ' + $prev + ' to ' + $new + '.') };",
+  "if (-not (Test-Path '.\\app\\run.ps1')) { Write-Host 'Update stopped: app\\run.ps1 was not found. Run Reset, then Install again.'; exit 1 };",
+  "try { & '.\\app\\run.ps1' -SetupOnly; $code = $LASTEXITCODE } catch { Write-Host $_; $code = 1 };",
+  "if ($code -ne 0) { Write-Host 'Setup did not finish. Fix the problem above and run Update again.'; if ($prev -ne $new) { Write-Host ('This update moved the code from ' + $prev + ' to ' + $new + '. To go back: git -C app reset --keep ' + $prev) }; exit 1 }",
+  "\"",
+].join(" ")
+
+const updateCommandLinux = [
+  "test -d app/.git || { echo 'Update stopped: Audiobook Studio is not installed (app/.git was not found). Run Install first.'; exit 1; };",
+  "dirty=\"$(git -C app status --porcelain --untracked-files=no)\" || { echo 'Update stopped: git could not read the app/ checkout.'; exit 1; };",
+  "if [ -n \"$dirty\" ]; then echo 'Update stopped: files in the app/ checkout were changed locally, so updating could overwrite them. Nothing was changed.'; git -C app status --short --untracked-files=no; echo 'Undo or save those changes (for example: git -C app stash), then run Update again.'; exit 1; fi;",
+  "prev=\"$(git -C app rev-parse --short HEAD)\";",
+  "git -C app fetch --prune origin || { echo \"Update stopped: could not download updates. Still on $prev. Check your connection and run Update again.\"; exit 1; };",
+  "git -C app merge --ff-only '@{u}' || { echo \"Update stopped: app/ (at $prev) cannot move straight to the published version. Nothing was changed.\"; exit 1; };",
+  "new=\"$(git -C app rev-parse --short HEAD)\";",
+  "if [ \"$prev\" = \"$new\" ]; then echo \"Audiobook Studio code is already up to date at $new.\"; else echo \"Updated Audiobook Studio from $prev to $new.\"; fi;",
+  "test -f ./app/run.sh || { echo 'Update stopped: app/run.sh was not found. Run Reset, then Install again.'; exit 1; };",
+  "bash ./app/run.sh --setup-only || { echo 'Setup did not finish. Fix the problem above and run Update again.'; [ \"$prev\" = \"$new\" ] || echo \"This update moved the code from $prev to $new. To go back: git -C app reset --keep $prev\"; exit 1; }",
+].join(" ")
 
 module.exports = {
   requires: {

@@ -3,7 +3,7 @@ const isWindows = process.platform === "win32"
 module.exports = {
   version: "3.7",
   title: "Audiobook Studio",
-  description: "Local-first AI audiobook production with voice cloning and chapter repair tools. This is the easiest way to install locally, including an optional demo voice library so you can start exploring right away. Live demo: senigami.github.io/audiobook-studio",
+  description: "Local-first audiobook production with AI voice cloning. Turn a manuscript into a finished audiobook on your own machine, chapter by chapter. Installs with a demo book and voices so you can start right away. Showcase: senigami.github.io/audiobook-studio",
   icon: "icon.png",
   menu: async (kernel, info) => {
     const installed = info.exists("app/.git")
@@ -12,6 +12,7 @@ module.exports = {
       start: info.running("start.js"),
       update: info.running("update.js"),
       reset: info.running("reset.js"),
+      deepReset: info.running("deep_reset.js"),
     }
 
     if (running.install) {
@@ -37,6 +38,10 @@ module.exports = {
       return [{ default: true, icon: "fa-solid fa-terminal", text: "Resetting", href: "reset.js" }]
     }
 
+    if (running.deepReset) {
+      return [{ default: true, icon: "fa-solid fa-terminal", text: "Deep resetting", href: "deep_reset.js" }]
+    }
+
     if (!installed) {
       return [{ default: true, icon: "fa-solid fa-plug", text: "Install", href: "install.js" }]
     }
@@ -49,7 +54,13 @@ module.exports = {
         icon: "fa-regular fa-circle-xmark",
         text: "Reset",
         href: "reset.js",
-        confirm: "Remove the local Audiobook Studio checkout and environments?",
+        confirm: "Reset deletes the whole app/ folder, and your library lives inside it: every project, every voice and the database files are deleted along with the app code and its environments. Back up app/projects, app/voices and the app/*.db files first if you want to keep them. The XTTS environment in your home folder is kept. Continue?",
+      },
+      {
+        icon: "fa-solid fa-broom",
+        text: "Deep reset (environments)",
+        href: "deep_reset.js",
+        confirm: "Deep reset deletes the rebuildable environments: app/venv, app/.pinokio-python311, app/frontend/node_modules, env/ and the XTTS environment in your home folder (xtts-env, which can be large). Sizes are shown in the terminal as each is removed. Your projects, voices and database are kept. Start or Re-run install rebuilds them, and XTTS downloads again. Continue?",
       },
     ]
   },

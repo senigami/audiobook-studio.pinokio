@@ -1,114 +1,53 @@
 # Audiobook Studio for Pinokio
 
-A Pinokio launcher for [Audiobook Studio](https://github.com/senigami/audiobook-studio), a local-first web studio for turning long-form text into finished audiobooks with cloned voices, chapter-based production, and final export tools.
+A Pinokio launcher for [Audiobook Studio](https://github.com/senigami/audiobook-studio), a local-first app for turning manuscripts into finished audiobooks with cloned voices, chapter-by-chapter production and audiobook export.
 
-Showcase:
-
-https://senigami.github.io/audiobook-studio/
-
-Main project:
-
-https://github.com/senigami/audiobook-studio
-
-## Start Here
+- **[Install Audiobook Studio with Pinokio](https://beta.pinokio.co/apps/github-com-senigami-audiobook-studio-pinokio)**
+- **[Live showcase with audio samples](https://senigami.github.io/audiobook-studio/)**
+- **[Audiobook Studio wiki](https://github.com/senigami/audiobook-studio/wiki)**
+- **[Main Audiobook Studio project](https://github.com/senigami/audiobook-studio)**
 
 ![Pinokio app page](assets/pinokioinstall.png)
 
-This repository contains the **Pinokio launcher** for Audiobook Studio.
+## What this launcher does
 
-If you want the easiest way to install and run Audiobook Studio locally, use the Pinokio app page:
+This repository is the Pinokio launcher only. The application source, docs and release history live in the main Audiobook Studio repository.
 
-- **[Open Audiobook Studio on Pinokio](https://beta.pinokio.co/apps/github-com-senigami-audiobook-studio-pinokio)**
-- **[View the Live Demo / Showcase](https://senigami.github.io/audiobook-studio/)**
-- **[Read the Audiobook Studio Wiki](https://github.com/senigami/audiobook-studio/wiki)**
-- **[View the Main Audiobook Studio Project](https://github.com/senigami/audiobook-studio)**
+The launcher:
 
-Pinokio is the best path for most non-technical users. It can also optionally install demo content on first run so you have something ready to explore.
+- clones the main Audiobook Studio repository into `app/`
+- runs the app's own setup script (`run.sh` on macOS and Linux, `run.ps1` on Windows)
+- installs the demo library (a sample book and its voices) on a fresh install
+- starts the local web app and opens it from the Pinokio menu
+- updates the app later and reruns setup
 
-## Why Audiobook Studio
+Pinokio is the easiest path for most people. If you want direct control over the scripts and environments, use the main repository instead.
 
-Audiobook Studio is built for people who want more control over audiobook production:
+## Requirements
 
-- create audiobooks locally instead of relying on a hosted generation workflow
-- clone and reuse narrator voices
-- work chapter by chapter instead of in one giant monolithic run
-- revise text, regenerate only what changed, and keep iterating
-- export finished audiobook files from a self-hosted web interface
+- **macOS and Linux:** `bash` must be installed. The app's `run.sh` is a bash script and does not run under a plain `sh`. macOS and most Linux desktops include bash already.
+- **Windows:** the launcher uses PowerShell and the app's `run.ps1`. Nothing extra is needed.
+- Pinokio's AI bundle, which the launcher asks Pinokio to install.
 
-It is designed to make long-form narration workflows more practical, more private, and easier to own end to end.
+## Menu
 
-## What This Pinokio Launcher Does
+- **Install** clones the app and runs setup, then starts it.
+- **Start** runs the app and shows an **Audiobook Studio** button once it is ready (at `http://127.0.0.1:8123`).
+- **Update** downloads the latest app code and reruns setup. It stops with a clear message, and changes nothing, if files in `app/` were edited by hand. It prints the commit it moved from and to, and you can run it again safely if setup fails part way.
+- **Re-run install** repeats setup without downloading new code.
+- **Reset** deletes the whole `app/` folder. **Your library lives inside `app/`** (projects, voices and the database files), so Reset deletes it too. Back up `app/projects`, `app/voices` and the `app/*.db` files first if you want to keep them. Reset keeps the XTTS environment, so reinstalling is faster.
+- **Deep reset (environments)** deletes the rebuildable environments and keeps your library. It removes `app/venv`, `app/.pinokio-python311`, `app/frontend/node_modules`, `env/` and the XTTS environment, printing the size of each as it goes. Start or Re-run install rebuilds them; the XTTS packages download again, which takes a while. Use it when an environment is broken or to reclaim the XTTS disk space.
 
-This repository is the Pinokio wrapper, not the full application source.
+## Where things are stored
 
-### Best For
+| What | Where | Removed by |
+|---|---|---|
+| App code, environments and your library | `app/` inside this launcher's Pinokio folder | Reset (all of it); Deep reset (environments only) |
+| XTTS environment | `~/xtts-env` (`%USERPROFILE%\xtts-env` on Windows), or `XTTS_ENV_DIR` if set | Deep reset |
+| XTTS model download | Pinokio's shared cache: `<Pinokio home>/cache/XDG_DATA_HOME/tts/` | Neither. Other Pinokio apps may share this cache; delete the `tts_models--multilingual--multi-dataset--xtts_v2` folder by hand to reclaim the space. |
+| XTTS voice cache | `~/.cache/audiobook-studio/voices` | Neither. Delete by hand if you no longer need it. |
+| pip download cache | Pinokio's shared cache: `<Pinokio home>/cache/PIP_CACHE_DIR/` | Neither. Pinokio manages it. |
 
-Use this Pinokio version if you want:
+## Credits
 
-- the easiest local install path
-- less manual setup
-- a guided launch experience
-- optional demo content for first-time exploration
-
-![App Screenshot](assets/demoproject.png)
-
-If you prefer direct repository control, scripts, or development setup, use the main project repo instead.
-
-It will:
-
-- clone the main Audiobook Studio repository
-- run the project’s setup/install flow
-- start the local web app
-- expose the local URL through Pinokio
-- update the install later with a pull + setup pass
-- optionally install demo content on first run
-
-## Main Features
-
-Audiobook Studio includes:
-
-- local voice cloning and reusable narrator profiles
-- chapter-based generation workflows
-- performance and rebuild tools for fixing only the pieces that need work
-- multi-voice narration and dialogue assignment
-- audiobook assembly and export
-- local ownership of project files, voice assets, and generated output
-
-## First Run and Demo Content
-
-On a fresh install, Audiobook Studio can install demo content automatically so new users have something real to explore right away.
-
-The demo library is highly recommended for your first launch. It allows you to:
-- Test voice playback immediately
-- Generate queued audio segments
-- Rebuild partial chapter content
-- Run the final M4B audiobook export
-
-### 1. Opening the Demo Project
-Immediately after installation, the Demo Project will appear in your Library. Open it to access the core production environment.
-
-### 2. Exploring Pre-Configured Chapters
-Navigate to the **Chapters tab** within the demo project. The chapters are ready for generation. From here, you can click to instantly listen to segments, place them in the queue, or press *Build Audiobook (M4B)* to assemble the completed work.
-
-![Demo Chapters](assets/demochapters.png)
-
-### 3. Reviewing Setup Voices
-Under the **Voices tab**, you will see all the default pre-cloned narrative voices that were bundled with the demo. They are configured and ready to be used not only in this demo, but automatically in any other project you create.
-
-![Demo Voices](assets/demovoices.png)
-
-## Platform Support
-
-The launcher uses Audiobook Studio’s own startup scripts:
-
-- macOS / Linux: `run.sh`
-- Windows: `run.ps1`
-
-Those scripts handle dependency setup and app startup for the main project.
-
-## Notes
-
-- This repository is the Pinokio launcher layer only.
-- The main source code lives in the Audiobook Studio repo:
-  - [https://github.com/senigami/audiobook-studio](https://github.com/senigami/audiobook-studio)
-- If you want the full project details, docs, and release history, use the main repo and showcase link above.
+Audiobook Studio is made by Steven L. Dunn and published by [Bright Oddity Press](https://brightodditypress.com/).
