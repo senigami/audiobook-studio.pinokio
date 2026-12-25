@@ -54,7 +54,7 @@ module.exports = {
         icon: "fa-regular fa-circle-xmark",
         text: "Reset",
         href: "reset.js",
-        confirm: "Reset deletes the whole app/ folder, and your library lives inside it: every project, every voice and the database files are deleted along with the app code and its environments. Back up app/projects, app/voices and the app/*.db files first if you want to keep them. The XTTS environment in your home folder is kept. Continue?",
+        confirm: "Reset deletes the whole app/ folder, and your library lives inside it: every project, every voice, engine settings and the database files are deleted along with the app code and its environments. Back up app/projects, app/voices, app/plugin_data and the app/*.db files first if you want to keep them. The XTTS environment in your home folder is kept. Continue?",
       },
       {
         icon: "fa-solid fa-broom",

@@ -35,7 +35,7 @@ Pinokio is the easiest path for most people. If you want direct control over the
 - **Start** runs the app and shows an **Audiobook Studio** button once it is ready (at `http://127.0.0.1:8123`).
 - **Update** downloads the latest app code and reruns setup. It stops with a clear message, and changes nothing, if files in `app/` were edited by hand. It prints the commit it moved from and to, and you can run it again safely if setup fails part way.
 - **Re-run install** repeats setup without downloading new code.
-- **Reset** deletes the whole `app/` folder. **Your library lives inside `app/`** (projects, voices and the database files), so Reset deletes it too. Back up `app/projects`, `app/voices` and the `app/*.db` files first if you want to keep them. Reset keeps the XTTS environment, so reinstalling is faster.
+- **Reset** deletes the whole `app/` folder. **Your library lives inside `app/`** (projects, voices, engine settings and the database files), so Reset deletes it too. Back up `app/projects`, `app/voices`, `app/plugin_data` and the `app/*.db` files first if you want to keep them. Reset keeps the XTTS environment, so reinstalling is faster.
 - **Deep reset (environments)** deletes the rebuildable environments and keeps your library. It removes `app/venv`, `app/.pinokio-python311`, `app/frontend/node_modules`, `env/` and the XTTS environment, printing the size of each as it goes. Start or Re-run install rebuilds them; the XTTS packages download again, which takes a while. Use it when an environment is broken or to reclaim the XTTS disk space.
 
 ## Where things are stored

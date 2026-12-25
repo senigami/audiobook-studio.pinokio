@@ -12,6 +12,7 @@ const updateCommandWindows = [
   "if ($dirty) { Write-Host 'Update stopped: files in the app/ checkout were changed locally, so updating could overwrite them. Nothing was changed.'; git -C app status --short --untracked-files=no; Write-Host 'Undo or save those changes (for example: git -C app stash), then run Update again.'; exit 1 };",
   "$prev = git -C app rev-parse --short HEAD;",
   "git -C app fetch --prune origin; if ($LASTEXITCODE -ne 0) { Write-Host ('Update stopped: could not download updates. Still on ' + $prev + '. Check your connection and run Update again.'); exit 1 };",
+  "git -C app rev-parse --abbrev-ref '@{u}' 2>$null | Out-Null; if ($LASTEXITCODE -ne 0) { Write-Host ('Update stopped: app/ (at ' + $prev + ') is not on a branch that tracks the published version, so there is nothing to update from. Nothing was changed.'); exit 1 };",
   "git -C app merge --ff-only '@{u}'; if ($LASTEXITCODE -ne 0) { Write-Host ('Update stopped: app/ (at ' + $prev + ') cannot move straight to the published version. Nothing was changed.'); exit 1 };",
   "$new = git -C app rev-parse --short HEAD;",
   "if ($prev -eq $new) { Write-Host ('Audiobook Studio code is already up to date at ' + $new + '.') } else { Write-Host ('Updated Audiobook Studio from ' + $prev + ' to ' + $new + '.') };",
@@ -27,6 +28,7 @@ const updateCommandLinux = [
   "if [ -n \"$dirty\" ]; then echo 'Update stopped: files in the app/ checkout were changed locally, so updating could overwrite them. Nothing was changed.'; git -C app status --short --untracked-files=no; echo 'Undo or save those changes (for example: git -C app stash), then run Update again.'; exit 1; fi;",
   "prev=\"$(git -C app rev-parse --short HEAD)\";",
   "git -C app fetch --prune origin || { echo \"Update stopped: could not download updates. Still on $prev. Check your connection and run Update again.\"; exit 1; };",
+  "git -C app rev-parse --abbrev-ref '@{u}' >/dev/null 2>&1 || { echo \"Update stopped: app/ (at $prev) is not on a branch that tracks the published version, so there is nothing to update from. Nothing was changed.\"; exit 1; };",
   "git -C app merge --ff-only '@{u}' || { echo \"Update stopped: app/ (at $prev) cannot move straight to the published version. Nothing was changed.\"; exit 1; };",
   "new=\"$(git -C app rev-parse --short HEAD)\";",
   "if [ \"$prev\" = \"$new\" ]; then echo \"Audiobook Studio code is already up to date at $new.\"; else echo \"Updated Audiobook Studio from $prev to $new.\"; fi;",
@@ -43,6 +45,9 @@ module.exports = {
       method: "shell.run",
       params: {
         path: ".",
+        env: {
+          AUDIOBOOK_STUDIO_INSTALL_DEMO: "1",
+        },
         message: [isWindows ? updateCommandWindows : updateCommandLinux],
       },
     },

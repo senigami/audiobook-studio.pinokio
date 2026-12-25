@@ -19,3 +19,4 @@ Facts that are easy to get wrong:
 - `version` in `pinokio.js` is the Pinokio script schema version (the minimum Pinokio that may run the launcher), not a launcher release number.
 - `install.js` clones the app's default branch with no `--branch`, so `update.js` can fast-forward with `git merge --ff-only @{u}`. Do not pin a tag there: a tag checkout has no upstream to update from.
 - Pinokio runs launcher commands in `bash` on macOS and Linux and in `cmd.exe` on Windows (which then starts PowerShell). Inside the Windows `-Command "..."` strings, use single quotes only and avoid `%`.
+- `start.js` reads the URL only from uvicorn's "Uvicorn running on" line. Do not add an "Application startup complete" fallback: uvicorn prints that line before it binds the port, so the step would finish even when the port is taken and the bind fails.
