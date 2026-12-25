@@ -12,7 +12,9 @@ const startCommandLinux = `test -f ./app/run.sh || { echo 'Audiobook Studio is n
 const uvicornReadyPattern = "/Uvicorn running on (http:\\/\\/[0-9.:]+)/"
 // No "Application startup complete" fallback: uvicorn prints that line before
 // it binds the port, so matching it would hide a port-in-use failure.
-const appPort = "8123"
+// 8123 unless the launcher's ENVIRONMENT file (Pinokio app settings) sets
+// AUDIOBOOK_STUDIO_PORT, for example to run beside another Studio on 8123.
+const appPort = "{{env.AUDIOBOOK_STUDIO_PORT || '8123'}}"
 // The app binds 0.0.0.0 by default; a browser (and Windows) needs 127.0.0.1.
 const appUrl = "{{input.event[1].replace('0.0.0.0', '127.0.0.1')}}"
 
