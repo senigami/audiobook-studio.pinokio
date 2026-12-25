@@ -1,5 +1,3 @@
-const isWindows = process.platform === "win32"
-
 module.exports = {
   version: "3.7",
   title: "Audiobook Studio",
@@ -27,7 +25,7 @@ module.exports = {
           { icon: "fa-solid fa-terminal", text: "Terminal", href: "start.js" },
         ]
       }
-      return [{ icon: "fa-solid fa-terminal", text: "Starting", href: "start.js" }]
+      return [{ default: true, icon: "fa-solid fa-terminal", text: "Starting", href: "start.js" }]
     }
 
     if (running.update) {
