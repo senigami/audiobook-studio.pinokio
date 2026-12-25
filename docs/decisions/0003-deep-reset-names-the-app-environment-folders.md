@@ -10,6 +10,8 @@ Accepted
 
 Users need a way to clear broken or oversized environments, including the XTTS environment outside the launcher folder, without losing the library that lives inside `app/`. The app's `run.sh` and `run.ps1` have no flag that removes their environments.
 
+Note: this was written when the library was inside `app/`. Since ADR-0004 it lives in `data/`, which Deep reset does not touch either.
+
 ## Decision
 
 `deep_reset.js` removes `app/venv`, `app/.pinokio-python311`, `app/frontend/node_modules`, `env/`, and the XTTS environment found by the same lookup as the run scripts (`XTTS_ENV_DIR`, else `TTS_ENV_DIR`, else `~/xtts-env`). It deletes the XTTS environment only when it holds a `pyvenv.cfg` and is not the home folder.

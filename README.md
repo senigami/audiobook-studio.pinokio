@@ -45,10 +45,12 @@ Pinokio is the easiest path for most people. If you want direct control over the
 | Your library: projects, voices, engine settings (`plugin_data/`), the database files, logs, trash | `data/` inside this launcher's Pinokio folder | Neither. Only deleting the whole launcher from Pinokio, or deleting `data/` by hand, removes it. Back up `data/` to keep a copy. |
 | App code and environments | `app/` inside this launcher's Pinokio folder | Reset (all of it); Deep reset (environments only) |
 | Engines you added from the Engines page | `app/tts_engines/` (they are code) | Reset. Install them again with **Get**; their settings in `data/plugin_data/` are kept. |
-| XTTS environment | `~/xtts-env` (`%USERPROFILE%\xtts-env` on Windows), or `XTTS_ENV_DIR` if set | Deep reset |
+| XTTS environment | `~/xtts-env` (`%USERPROFILE%\xtts-env` on Windows), or `XTTS_ENV_DIR` if set. Any other copy of Audiobook Studio on this computer uses the same folder. | Deep reset |
 | XTTS model download | Pinokio's shared cache: `<Pinokio home>/cache/XDG_DATA_HOME/tts/` | Neither. Other Pinokio apps may share this cache; delete the `tts_models--multilingual--multi-dataset--xtts_v2` folder by hand to reclaim the space. |
 | XTTS voice cache | `~/.cache/audiobook-studio/voices` | Neither. Delete by hand if you no longer need it. |
 | pip download cache | Pinokio's shared cache: `<Pinokio home>/cache/PIP_CACHE_DIR/` | Neither. Pinokio manages it. |
+
+Deleting the launcher from Pinokio removes its folder, `data/` included, but not the XTTS environment or the XTTS voice cache, because they are in your home folder. Run **Deep reset** first, or delete those two folders by hand, to get that space back.
 
 ### Moving an existing library to `data/`
 
@@ -60,6 +62,35 @@ Installs from before `data/` existed kept the library inside `app/`. The first t
 - does nothing on later runs, because nothing is left to move.
 
 It waits for an app version that reads `AUDIOBOOK_STUDIO_DATA_DIR`: with an older app it leaves the library in `app/` and says so (Reset still moves it, since Reset is about to delete `app/`). If the library is already in `data/` but the app is too old to read it, Start stops and asks you to Update, rather than opening an empty or demo library. It also refuses a `data` folder that is a link pointing inside `app/`, and on Windows a linked `app` or `data` folder, so a move can never turn into a copy or a later Reset.
+
+## Using Studio from your own scripts
+
+Audiobook Studio has an API that lets other programs use its voices (`/api/v1/tts`). It is off until you turn on **Allow outside apps** in Studio's Settings, which also makes the access key. Every request needs that key.
+
+List the engines that are ready (replace `YOUR_KEY`, and the port if you changed it):
+
+```bash
+curl -H "Authorization: Bearer YOUR_KEY" http://127.0.0.1:8123/api/v1/tts/engines
+```
+
+```javascript
+const res = await fetch("http://127.0.0.1:8123/api/v1/tts/engines", {
+  headers: { Authorization: "Bearer YOUR_KEY" },
+})
+console.log(await res.json())
+```
+
+```python
+import requests
+
+res = requests.get(
+    "http://127.0.0.1:8123/api/v1/tts/engines",
+    headers={"Authorization": "Bearer YOUR_KEY"},
+)
+print(res.json())
+```
+
+The full reference, with the calls that make audio, is served by your own Studio at `http://127.0.0.1:8123/api/v1/tts/docs` (it needs the key too). The Settings page links to the developer guide.
 
 ## Credits
 
