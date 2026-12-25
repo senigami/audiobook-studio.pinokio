@@ -14,7 +14,7 @@ For launcher work, follow Pinokio conventions:
 Local planning/spec files may exist for agent continuity, but only durable repo guidance and decision records should be committed.
 
 Facts that are easy to get wrong:
-- The user's library (projects, voices, database files) lives inside `app/`, because the app stores data next to its own code. Anything that deletes `app/` deletes the library. `reset.js` does that on purpose and says so in its confirm text; `deep_reset.js` must never touch `app/` beyond its rebuildable environments.
+- The user's library (projects, voices, engine settings, database files) lives in `data/` beside `app/` (ADR-0004). Every launcher command that runs the app sets `AUDIOBOOK_STUDIO_DATA_DIR` to `data/` and runs `migrate_library.sh` / `migrate_library.ps1` first, which moves a library still inside `app/` by same-disk rename only, never overwrites, and undoes every move if one fails. Nothing may delete `app/` without running that move first and stopping if it fails (`reset.js`, and `install.js` when it replaces a broken `app/`). No script deletes `data/`. Keep the item list in the two migrate scripts the same.
 - The XTTS environment lives outside the wrapper (`XTTS_ENV_DIR`, else `TTS_ENV_DIR`, else `~/xtts-env`), the same lookup as `run.sh` and `run.ps1`. Keep the scripts in step with that lookup.
 - `version` in `pinokio.js` is the Pinokio script schema version (the minimum Pinokio that may run the launcher), not a launcher release number.
 - `install.js` clones the app's default branch with no `--branch`, so `update.js` can fast-forward with `git merge --ff-only @{u}`. Do not pin a tag there: a tag checkout has no upstream to update from.

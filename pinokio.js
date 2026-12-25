@@ -54,13 +54,13 @@ module.exports = {
         icon: "fa-regular fa-circle-xmark",
         text: "Reset",
         href: "reset.js",
-        confirm: "Reset deletes the whole app/ folder, and your library lives inside it: every project, every voice, engine settings and the database files are deleted along with the app code and its environments. Back up app/projects, app/voices, app/plugin_data and the app/*.db files first if you want to keep them. The XTTS environment in your home folder is kept. Continue?",
+        confirm: "Reset deletes the app/ folder (the app code and its environments) and env/, so Install can set the app up from scratch. Your library is kept: projects, voices, engine settings and the database live in data/ beside app/, and Reset moves them there first if they are still inside app/. If that move cannot finish, Reset stops and deletes nothing. The XTTS environment in your home folder is also kept. Continue?",
       },
       {
         icon: "fa-solid fa-broom",
         text: "Deep reset (environments)",
         href: "deep_reset.js",
-        confirm: "Deep reset deletes the rebuildable environments: app/venv, app/.pinokio-python311, app/frontend/node_modules, env/ and the XTTS environment in your home folder (xtts-env, which can be large). Sizes are shown in the terminal as each is removed. Your projects, voices and database are kept. Start or Re-run install rebuilds them, and XTTS downloads again. Continue?",
+        confirm: "Deep reset deletes the rebuildable environments: app/venv, app/.pinokio-python311, app/frontend/node_modules, env/ and the XTTS environment in your home folder (xtts-env, which can be large). Sizes are shown in the terminal as each is removed. Your library (projects, voices, engine settings and database) is kept. Start or Re-run install rebuilds them, and XTTS downloads again. Continue?",
       },
     ]
   },

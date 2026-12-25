@@ -4,7 +4,7 @@ const isWindows = process.platform === "win32"
 //   app/venv, app/.pinokio-python311, app/frontend/node_modules, env/
 //   and the XTTS environment (XTTS_ENV_DIR, else TTS_ENV_DIR, else ~/xtts-env,
 //   the same lookup as the app's run.sh and run.ps1).
-// It never touches the app checkout or the library inside it (projects/,
+// It never touches the app checkout or the library in data/ (projects/,
 // voices/, the database). The XTTS environment is removed only when it holds a
 // pyvenv.cfg, so a mistyped XTTS_ENV_DIR cannot delete an ordinary folder.
 // Start or Re-run install rebuilds everything through the app's own setup.
@@ -13,7 +13,7 @@ const deepResetWindows = [
   "powershell -NoProfile -NoLogo -ExecutionPolicy Bypass -Command \"",
   "function Get-Size($p) { $b = (Get-ChildItem -LiteralPath $p -Recurse -Force -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum; if (-not $b) { $b = 0 }; '{0:N2} GB' -f ($b / 1GB) };",
   "$failed = @();",
-  "Write-Host 'Deep reset: removing the Audiobook Studio environments. Your projects, voices and database in app/ are kept.';",
+  "Write-Host 'Deep reset: removing the Audiobook Studio environments. Your library is kept.';",
   "foreach ($d in @('app\\venv', 'app\\.pinokio-python311', 'app\\frontend\\node_modules', 'env')) { if (Test-Path -LiteralPath $d) { Write-Host ('Removing ' + $d + ' (' + (Get-Size $d) + ')'); Remove-Item -LiteralPath $d -Recurse -Force; if (Test-Path -LiteralPath $d) { $failed += $d } } else { Write-Host ('Not found, skipping ' + $d) } };",
   "$x = if ($env:XTTS_ENV_DIR) { $env:XTTS_ENV_DIR } elseif ($env:TTS_ENV_DIR) { $env:TTS_ENV_DIR } else { Join-Path $HOME 'xtts-env' };",
   "if (Test-Path -LiteralPath (Join-Path $x 'pyvenv.cfg')) { if ((Resolve-Path -LiteralPath $x).Path -eq (Resolve-Path -LiteralPath $HOME).Path) { Write-Host ('Skipping ' + $x + ': it is your home folder.') } else { Write-Host ('Removing the XTTS environment ' + $x + ' (' + (Get-Size $x) + ')'); Remove-Item -LiteralPath $x -Recurse -Force; if (Test-Path -LiteralPath $x) { $failed += $x } } }",
@@ -26,7 +26,7 @@ const deepResetWindows = [
 
 const deepResetLinux = [
   "failed='';",
-  "echo 'Deep reset: removing the Audiobook Studio environments. Your projects, voices and database in app/ are kept.';",
+  "echo 'Deep reset: removing the Audiobook Studio environments. Your library is kept.';",
   "for d in app/venv app/.pinokio-python311 app/frontend/node_modules env; do if [ -d \"$d\" ]; then echo \"Removing $d ($(du -sh \"$d\" 2>/dev/null | cut -f1))\"; rm -rf \"$d\"; [ ! -e \"$d\" ] || failed=\"$failed $d\"; else echo \"Not found, skipping $d\"; fi; done;",
   "x=\"$XTTS_ENV_DIR\"; [ -n \"$x\" ] || x=\"$TTS_ENV_DIR\"; [ -n \"$x\" ] || x=\"$HOME/xtts-env\";",
   "if [ -f \"$x/pyvenv.cfg\" ]; then",
