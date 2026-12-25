@@ -2,3 +2,6 @@
 /env
 /data
 .DS_Store
+# Written by Pinokio in the launcher folder
+/ENVIRONMENT
+/logs
