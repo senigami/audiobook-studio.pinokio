@@ -45,12 +45,12 @@ Pinokio is the easiest path for most people. If you want direct control over the
 | Your library: projects, voices, engine settings (`plugin_data/`), the database files, logs, trash | `data/` inside this launcher's Pinokio folder | Neither. Only deleting the whole launcher from Pinokio, or deleting `data/` by hand, removes it. Back up `data/` to keep a copy. |
 | App code and environments | `app/` inside this launcher's Pinokio folder | Reset (all of it); Deep reset (environments only) |
 | Engines you added from the Engines page | `app/tts_engines/` (they are code) | Reset. Install them again with **Get**; their settings in `data/plugin_data/` are kept. |
-| XTTS environment | `~/xtts-env` (`%USERPROFILE%\xtts-env` on Windows), or `XTTS_ENV_DIR` if set. Any other copy of Audiobook Studio on this computer uses the same folder. | Deep reset |
+| XTTS environment | `~/xtts-env` (`%USERPROFILE%\xtts-env` on Windows), or `XTTS_ENV_DIR` if set. By default, any other copy of Audiobook Studio on this computer uses the same folder. | Deep reset |
 | XTTS model download | Pinokio's shared cache: `<Pinokio home>/cache/XDG_DATA_HOME/tts/` | Neither. Other Pinokio apps may share this cache; delete the `tts_models--multilingual--multi-dataset--xtts_v2` folder by hand to reclaim the space. |
 | XTTS voice cache | `~/.cache/audiobook-studio/voices` | Neither. Delete by hand if you no longer need it. |
 | pip download cache | Pinokio's shared cache: `<Pinokio home>/cache/PIP_CACHE_DIR/` | Neither. Pinokio manages it. |
 
-Deleting the launcher from Pinokio removes its folder, `data/` included, but not the XTTS environment or the XTTS voice cache, because they are in your home folder. Run **Deep reset** first, or delete those two folders by hand, to get that space back.
+Deleting the launcher from Pinokio removes its folder, `data/` included, but not the XTTS environment or the XTTS voice cache, because they are in your home folder. To get that space back, run **Deep reset** first (it removes the XTTS environment) and delete `~/.cache/audiobook-studio/voices` by hand. The XTTS model in Pinokio's shared cache also stays (see the table).
 
 ### Moving an existing library to `data/`
 
@@ -67,7 +67,7 @@ It waits for an app version that reads `AUDIOBOOK_STUDIO_DATA_DIR`: with an olde
 
 Audiobook Studio has an API that lets other programs use its voices (`/api/v1/tts`). It is off until you turn on **Allow outside apps** in Studio's Settings, which also makes the access key. Every request needs that key.
 
-List the engines that are ready (replace `YOUR_KEY`, and the port if you changed it):
+List the engines and their status (replace `YOUR_KEY`, and the port if you changed it):
 
 ```bash
 curl -H "Authorization: Bearer YOUR_KEY" http://127.0.0.1:8123/api/v1/tts/engines
@@ -90,7 +90,13 @@ res = requests.get(
 print(res.json())
 ```
 
-The full reference, with the calls that make audio, is served by your own Studio at `http://127.0.0.1:8123/api/v1/tts/docs` (it needs the key too). The Settings page links to the developer guide.
+The full reference, with the calls that make audio, comes from your own Studio. It needs the key like every other call, so a browser cannot open it directly; fetch it with:
+
+```bash
+curl -H "Authorization: Bearer YOUR_KEY" http://127.0.0.1:8123/api/v1/tts/openapi
+```
+
+The Settings page links to the developer guide.
 
 ## Credits
 

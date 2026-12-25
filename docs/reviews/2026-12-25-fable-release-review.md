@@ -43,7 +43,7 @@ The three things most worth the owner's time: B1 (a Mac without Python 3.11 prob
 
 **S3. The demo restore can overwrite an existing database.** Proposal, app repo.
 - Where: app `app/domain/demo_bundle.py:22-28,61-74`, `run.sh:292-324`; the launcher sends `AUDIOBOOK_STUDIO_INSTALL_DEMO=1` on every Install, Start and Update (`install.js:29`, `start.js:35`, `update.js:59`).
-- What: "restore needed" means `projects/` and `voices/` are both empty. The database is not looked at, and the restore writes `audiobook_studio.db` over whatever is there and deletes its `-wal` and `-shm` files. It triggers when a user has deleted every project and voice, when `PROJECTS_DIR` and `VOICES_DIR` point somewhere else, or for a 1.x library with no voices.
+- What: "restore needed" means `projects/` and `voices/` are both empty. The database is not looked at, and the restore writes `audiobook_studio.db` over whatever is there and deletes its `-wal`, `-shm` and `-journal` files. It triggers when a user has deleted every project and voice, when `PROJECTS_DIR` and `VOICES_DIR` point somewhere else, or for a 1.x library with no voices.
 - Fix (app): report "library present" when `audiobook_studio.db` or `state.json` exists and is not empty, and refuse to write over a database. Launcher option, owner's call: send `1` only from Install and `0` from Start and Update (it must be `0`, not unset: unset makes `run.sh` ask a question in a terminal that takes no input).
 
 **S4. `npm install` may edit `package-lock.json`, and Update then refuses to run.** Proposal, app repo.
@@ -176,7 +176,9 @@ Gaps that still stand: Update does not update the launcher (S2), binds every int
 | `3afc3ff` | Ignore `ENVIRONMENT` and `logs` |
 | `484d8d9` | Docs: API quick start, what uninstalling leaves behind, helper notes |
 
-Later commits on the branch (this file, and any fix from the independent check) are listed in the pull request.
+Later commits on the branch (this file, and the fixes from the independent check) are listed in the pull request.
+
+An independent reviewer checked these commits. It confirmed the script output is unchanged and the menu has exactly one default item in every state, and found four README inaccuracies and one in S3, all corrected. It also noted that the app's own links to `/api/v1/tts/docs` (`frontend/src/pages/Integrations/IntegrationsPage.tsx:14`, `frontend/src/pages/Settings/components/DeveloperSettingsPanel.tsx:88`) open a page that needs the key and so return 401 in a browser. That is an app-repo proposal, not checked further here.
 
 ## 6. UNVERIFIED
 
@@ -185,5 +187,6 @@ Later commits on the branch (this file, and any fix from the independent check) 
 - The four review commits were not run inside Pinokio. The evidence is the identical generated commands, the kernel source and the examples.
 - B1 on any machine but this one.
 - S4, S5 and S6 were found by reading and were not reproduced.
+- That removing the launcher in Pinokio deletes `data/` with it. Inferred from `data/` being inside the launcher folder.
 - How long Start spends in setup checks before uvicorn (the pull request reports 5 s for the whole Start).
 - Whether Pinokio's own proxy, when sharing an app on the LAN, forwards the caller's address so the app's LAN write gate still applies. uvicorn trusts forwarded headers from 127.0.0.1 by default, so it should. Not tested.
