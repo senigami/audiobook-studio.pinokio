@@ -32,7 +32,7 @@ Pinokio is the easiest path for most people. If you want direct control over the
 ## Menu
 
 - **Install** clones the app and runs setup, then starts it.
-- **Start** runs the app and shows an **Audiobook Studio** button once it is ready (at `http://127.0.0.1:8123`).
+- **Start** runs the app and shows an **Audiobook Studio** button once it is ready (at `http://127.0.0.1:8123`). To use another port, for example to run beside another copy of Studio, add `AUDIOBOOK_STUDIO_PORT=<port>` to this launcher's `ENVIRONMENT` file (Pinokio's app settings).
 - **Update** downloads the latest app code and reruns setup. It stops with a clear message, and changes nothing, if files in `app/` were edited by hand. It prints the commit it moved from and to, and you can run it again safely if setup fails part way.
 - **Re-run install** repeats setup without downloading new code.
 - **Reset** deletes the `app/` folder (the app code and its environments) and `env/`, so **Install** can set the app up from scratch. **Your library is kept**: it lives in `data/`, beside `app/`. If an older install still has the library inside `app/`, Reset moves it to `data/` first, and if that move cannot finish it stops and deletes nothing. Reset also keeps the XTTS environment, so reinstalling is faster.
