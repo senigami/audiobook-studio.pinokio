@@ -5,7 +5,10 @@ const isWindows = process.platform === "win32"
 // the subshell and the step ends with the message on screen.
 const inSubshellLinux = (command) => `( ${command} ) || echo "Stopped (exit code $?)."`
 // A failed install prints "Stopped (exit code N)."; stoppedEvent ends the step
-// there and the Start step below is skipped.
+// there and the Start step below is skipped. Start checks the event text, not
+// only that an event exists: Pinokio also sets input.event from its built-in
+// handlers (for example a non-fatal "error: ... triton" line), and that must
+// not skip Start after a good install.
 const stoppedEvent = { event: "/Stopped \\(exit code [0-9]+\\)/", kill: true }
 // The library lives in data/ beside app/, so Reset (which deletes app/) keeps it.
 // The app reads AUDIOBOOK_STUDIO_DATA_DIR; migrate_library moves an existing
@@ -35,7 +38,7 @@ module.exports = {
       },
     },
     {
-      when: "{{!input.event}}",
+      when: "{{!(input.event && input.event[0].startsWith('Stopped (exit code'))}}",
       method: "script.start",
       params: {
         uri: "start.js",
