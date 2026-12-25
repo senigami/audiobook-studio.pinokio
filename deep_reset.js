@@ -1,4 +1,11 @@
 const isWindows = process.platform === "win32"
+// Pinokio ends a shell.run step only when the shell prompt comes back, so a
+// bare `exit` in the bash command would leave the step (and the menu) stuck
+// running. The bash command runs in a subshell instead: `exit 1` ends only the
+// subshell, and the "Stopped (exit code N)." line printed after it matches
+// stopOnFailure, which stops the script on Pinokio's error screen.
+const inSubshellLinux = (command) => `( ${command} ) || echo "Stopped (exit code $?)."`
+const stopOnFailure = { event: "/Stopped \\(exit code [0-9]+\\)/", break: true }
 
 // Deep reset removes the rebuildable environments only:
 //   app/venv, app/.pinokio-python311, app/frontend/node_modules, env/
@@ -44,7 +51,8 @@ module.exports = {
       method: "shell.run",
       params: {
         path: ".",
-        message: [isWindows ? deepResetWindows : deepResetLinux],
+        message: [isWindows ? deepResetWindows : inSubshellLinux(deepResetLinux)],
+        on: [stopOnFailure],
       },
     },
   ],
