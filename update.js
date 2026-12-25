@@ -1,11 +1,9 @@
 const isWindows = process.platform === "win32"
 // Pinokio ends a shell.run step only when the shell prompt comes back, so a
 // bare `exit` in the bash command would leave the step (and the menu) stuck
-// running. The bash command runs in a subshell instead: `exit 1` ends only the
-// subshell, and the "Stopped (exit code N)." line printed after it matches
-// stopOnFailure, which stops the script on Pinokio's error screen.
+// running. The bash command runs in a subshell instead, so `exit 1` ends only
+// the subshell and the step ends with the message on screen.
 const inSubshellLinux = (command) => `( ${command} ) || echo "Stopped (exit code $?)."`
-const stopOnFailure = { event: "/Stopped \\(exit code [0-9]+\\)/", break: true }
 // The library lives in data/ beside app/, so Reset (which deletes app/) keeps it.
 // The app reads AUDIOBOOK_STUDIO_DATA_DIR; migrate_library moves an existing
 // library out of app/ once, before the app starts (see ADR-0004).
@@ -67,7 +65,6 @@ module.exports = {
           AUDIOBOOK_STUDIO_INSTALL_DEMO: "1",
         },
         message: [isWindows ? updateCommandWindows : inSubshellLinux(updateCommandLinux)],
-        on: [stopOnFailure],
       },
     },
   ],
