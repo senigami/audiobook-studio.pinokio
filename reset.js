@@ -8,7 +8,7 @@ const isWindows = process.platform === "win32"
 
 const resetWindows = [
   "powershell -NoProfile -NoLogo -ExecutionPolicy Bypass -Command \"",
-  "& '.\\migrate_library.ps1' -ForReset; if ($LASTEXITCODE -ne 0) { Write-Host 'Reset stopped: nothing was deleted.'; exit 1 };",
+  "$global:LASTEXITCODE = 1; & '.\\migrate_library.ps1' -ForReset; if ($LASTEXITCODE -ne 0) { Write-Host 'Reset stopped: nothing was deleted.'; exit 1 };",
   "if (Test-Path 'app') { Remove-Item -Recurse -Force 'app' };",
   "if (Test-Path 'env') { Remove-Item -Recurse -Force 'env' };",
   "if ((Test-Path 'app') -or (Test-Path 'env')) { Write-Host 'Reset incomplete: app\\ or env\\ could not be fully removed (a file may be in use). Your library in data\\ was kept.'; exit 1 };",

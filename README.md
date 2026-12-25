@@ -44,6 +44,7 @@ Pinokio is the easiest path for most people. If you want direct control over the
 |---|---|---|
 | Your library: projects, voices, engine settings (`plugin_data/`), the database files, logs, trash | `data/` inside this launcher's Pinokio folder | Neither. Only deleting the whole launcher from Pinokio, or deleting `data/` by hand, removes it. Back up `data/` to keep a copy. |
 | App code and environments | `app/` inside this launcher's Pinokio folder | Reset (all of it); Deep reset (environments only) |
+| Engines you added from the Engines page | `app/tts_engines/` (they are code) | Reset. Install them again with **Get**; their settings in `data/plugin_data/` are kept. |
 | XTTS environment | `~/xtts-env` (`%USERPROFILE%\xtts-env` on Windows), or `XTTS_ENV_DIR` if set | Deep reset |
 | XTTS model download | Pinokio's shared cache: `<Pinokio home>/cache/XDG_DATA_HOME/tts/` | Neither. Other Pinokio apps may share this cache; delete the `tts_models--multilingual--multi-dataset--xtts_v2` folder by hand to reclaim the space. |
 | XTTS voice cache | `~/.cache/audiobook-studio/voices` | Neither. Delete by hand if you no longer need it. |
@@ -51,14 +52,14 @@ Pinokio is the easiest path for most people. If you want direct control over the
 
 ### Moving an existing library to `data/`
 
-Installs from before `data/` existed kept the library inside `app/`. The first time you Start, Update, Re-run install or Reset with this launcher, it moves each library item (`projects`, `voices`, `plugin_data`, `trash`, `uploads`, `reports`, `logs`, `transient`, `state.json` and the `audiobook_studio.db*` and `studio.db*` files) from `app/` to `data/`, before the app starts. The move:
+Installs from before `data/` existed kept the library inside `app/`. The first time you Start, Update, Re-run install or Reset with this launcher, it moves each library item (`projects`, `voices`, `plugin_data`, `trash`, `uploads`, `reports`, `logs`, `transient`, `state.json`, the `audiobook_studio.db*` and `studio.db*` files, and the folders only Studio 1.x wrote: `chapters`, `audiobooks`, `samples`, `xtts_audio`, `chapters_out`) from `app/` to `data/`, before the app starts. The move:
 
 - only renames, on the same disk, so it is quick and never copies;
-- never overwrites: if an item is already in both places it moves nothing and tells you which items to sort out by hand;
+- never overwrites: if an item is already in both places (a database counts together with its `-wal` and `-shm` files) it moves nothing and tells you which items to sort out by hand;
 - puts everything back in `app/` if any single move fails, and says so;
 - does nothing on later runs, because nothing is left to move.
 
-It waits for an app version that reads `AUDIOBOOK_STUDIO_DATA_DIR`: with an older app it leaves the library in `app/` and says so (Reset still moves it, since Reset is about to delete `app/`).
+It waits for an app version that reads `AUDIOBOOK_STUDIO_DATA_DIR`: with an older app it leaves the library in `app/` and says so (Reset still moves it, since Reset is about to delete `app/`). If the library is already in `data/` but the app is too old to read it, Start stops and asks you to Update, rather than opening an empty or demo library. It also refuses a `data` folder that is a link pointing inside `app/`, and on Windows a linked `app` or `data` folder, so a move can never turn into a copy or a later Reset.
 
 ## Credits
 

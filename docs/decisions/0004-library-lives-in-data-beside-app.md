@@ -17,14 +17,17 @@ The app stored projects, voices, engine settings and its databases inside its ow
   - same-disk rename only (bash compares device numbers; PowerShell uses `[System.IO.Directory]::Move`, which refuses to cross volumes), never a copy;
   - nothing moves if any item already exists in `data/`;
   - a failed move puts every moved item back and exits non-zero, which stops the launcher step;
-  - it skips the move when the app checkout does not read the variable yet, except for Reset (`--for-reset` / `-ForReset`), which is about to delete `app/`.
+  - database files count as families (`X.db`, `-wal`, `-shm`, backups): a clash on any member stops the move;
+  - it refuses a `data/` that resolves inside `app/`, and on Windows a linked `app\` or `data\` (a file move across volumes would copy on Windows PowerShell 5.1);
+  - it skips the move when the app checkout does not read the variable yet, except for Reset (`--for-reset` / `-ForReset`), which is about to delete `app/`; and if the library is already in `data/` while the app is that old, it stops instead of letting the app open an empty or demo library.
 - `reset.js` runs the move first and deletes nothing if it fails. `install.js` does the same before replacing an `app/` folder that is not a git checkout.
 - No script deletes `data/`.
 
 ## Consequences
 
 - Reset and Deep reset keep the library. Removing the launcher from Pinokio still deletes the whole launcher folder, `data/` included.
-- The launcher repeats the app's list of user-data items in the two migrate scripts. If the app adds a new top-level user-data item, add it there too.
+- The launcher repeats the app's list of user-data items in the two migrate scripts, including folders only Studio 1.x wrote (`chapters`, `audiobooks`, `samples`, `xtts_audio`, `chapters_out`). If the app adds a new top-level user-data item, add it there too.
+- Engines installed from the Engines page live in `app/tts_engines/` (code) and are removed by Reset; their settings in `data/plugin_data/` are kept.
 - This launcher change must not ship before the app version that reads `AUDIOBOOK_STUDIO_DATA_DIR` is on the app's default branch. The migrate scripts' version check keeps an older app working (its library simply stays in `app/`), but a Reset followed by Install of an older app would show an empty library until the app is updated, because the library is then in `data/`.
 
 ## Alternatives considered

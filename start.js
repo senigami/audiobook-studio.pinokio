@@ -5,7 +5,8 @@ const isWindows = process.platform === "win32"
 const setDataDirLinux = `export AUDIOBOOK_STUDIO_DATA_DIR="$PWD/data"`
 const moveLibraryLinux = "bash ./migrate_library.sh || exit 1"
 const setDataDirWindows = "$env:AUDIOBOOK_STUDIO_DATA_DIR = Join-Path (Get-Location).Path 'data'"
-const moveLibraryWindows = "& '.\\migrate_library.ps1'; if ($LASTEXITCODE -ne 0) { exit 1 }"
+// LASTEXITCODE is preset to 1 so a script that fails to run at all still stops the step.
+const moveLibraryWindows = "$global:LASTEXITCODE = 1; & '.\\migrate_library.ps1'; if ($LASTEXITCODE -ne 0) { exit 1 }"
 const startCommandWindows = `powershell -NoProfile -NoLogo -ExecutionPolicy Bypass -Command "if (-not (Test-Path '.\\app\\run.ps1')) { throw 'Audiobook Studio is not installed correctly: app\\run.ps1 was not found. Run Install or Reset first.' }; ${setDataDirWindows}; ${moveLibraryWindows}; & '.\\app\\run.ps1' -NoReload"`
 const startCommandLinux = `test -f ./app/run.sh || { echo 'Audiobook Studio is not installed correctly: app/run.sh was not found. Run Install or Reset first.'; exit 1; }; ${setDataDirLinux}; ${moveLibraryLinux}; bash ./app/run.sh --no-reload`
 const uvicornReadyPattern = "/Uvicorn running on (http:\\/\\/[0-9.:]+)/"

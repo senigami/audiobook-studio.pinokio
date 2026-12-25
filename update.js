@@ -5,7 +5,8 @@ const isWindows = process.platform === "win32"
 const setDataDirLinux = `export AUDIOBOOK_STUDIO_DATA_DIR="$PWD/data"`
 const moveLibraryLinux = "bash ./migrate_library.sh || exit 1"
 const setDataDirWindows = "$env:AUDIOBOOK_STUDIO_DATA_DIR = Join-Path (Get-Location).Path 'data'"
-const moveLibraryWindows = "& '.\\migrate_library.ps1'; if ($LASTEXITCODE -ne 0) { exit 1 }"
+// LASTEXITCODE is preset to 1 so a script that fails to run at all still stops the step.
+const moveLibraryWindows = "$global:LASTEXITCODE = 1; & '.\\migrate_library.ps1'; if ($LASTEXITCODE -ne 0) { exit 1 }"
 
 // Update the app checkout in app/ and rerun the app's own setup.
 // Order: refuse a checkout with local edits, fetch, fast-forward, report the

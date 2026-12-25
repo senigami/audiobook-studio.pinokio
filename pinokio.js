@@ -54,7 +54,7 @@ module.exports = {
         icon: "fa-regular fa-circle-xmark",
         text: "Reset",
         href: "reset.js",
-        confirm: "Reset deletes the app/ folder (the app code and its environments) and env/, so Install can set the app up from scratch. Your library is kept: projects, voices, engine settings and the database live in data/ beside app/, and Reset moves them there first if they are still inside app/. If that move cannot finish, Reset stops and deletes nothing. The XTTS environment in your home folder is also kept. Continue?",
+        confirm: "Reset deletes the app/ folder (the app code and its environments) and env/, so Install can set the app up from scratch. Your library is kept: projects, voices, engine settings and the database live in data/ beside app/, and Reset moves them there first if they are still inside app/. If that move cannot finish, Reset stops and deletes nothing. Engines you added from the Engines page are part of the app and are removed; install them again with Get (their settings are kept). The XTTS environment in your home folder is also kept. Continue?",
       },
       {
         icon: "fa-solid fa-broom",
