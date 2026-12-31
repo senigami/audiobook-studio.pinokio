@@ -1,114 +1,103 @@
 # Audiobook Studio for Pinokio
 
-A Pinokio launcher for [Audiobook Studio](https://github.com/senigami/audiobook-studio), a local-first web studio for turning long-form text into finished audiobooks with cloned voices, chapter-based production, and final export tools.
+A Pinokio launcher for [Audiobook Studio](https://github.com/senigami/audiobook-studio), a local-first app for turning manuscripts into finished audiobooks with cloned voices, chapter-by-chapter production and audiobook export.
 
-Showcase:
-
-https://senigami.github.io/audiobook-studio/
-
-Main project:
-
-https://github.com/senigami/audiobook-studio
-
-## Start Here
+- **[Install Audiobook Studio with Pinokio](https://beta.pinokio.co/apps/github-com-senigami-audiobook-studio-pinokio)**
+- **[Live showcase with audio samples](https://senigami.github.io/audiobook-studio/)**
+- **[Audiobook Studio wiki](https://github.com/senigami/audiobook-studio/wiki)**
+- **[Main Audiobook Studio project](https://github.com/senigami/audiobook-studio)**
 
 ![Pinokio app page](assets/pinokioinstall.png)
 
-This repository contains the **Pinokio launcher** for Audiobook Studio.
+## What this launcher does
 
-If you want the easiest way to install and run Audiobook Studio locally, use the Pinokio app page:
+This repository is the Pinokio launcher only. The application source, docs and release history live in the main Audiobook Studio repository.
 
-- **[Open Audiobook Studio on Pinokio](https://beta.pinokio.co/apps/github-com-senigami-audiobook-studio-pinokio)**
-- **[View the Live Demo / Showcase](https://senigami.github.io/audiobook-studio/)**
-- **[Read the Audiobook Studio Wiki](https://github.com/senigami/audiobook-studio/wiki)**
-- **[View the Main Audiobook Studio Project](https://github.com/senigami/audiobook-studio)**
+The launcher:
 
-Pinokio is the best path for most non-technical users. It can also optionally install demo content on first run so you have something ready to explore.
+- clones the main Audiobook Studio repository into `app/`
+- runs the app's own setup script (`run.sh` on macOS and Linux, `run.ps1` on Windows)
+- installs the demo library (a sample book and its voices) on a fresh install
+- starts the local web app and opens it from the Pinokio menu
+- updates the app later and reruns setup
 
-## Why Audiobook Studio
+Pinokio is the easiest path for most people. If you want direct control over the scripts and environments, use the main repository instead.
 
-Audiobook Studio is built for people who want more control over audiobook production:
+## Requirements
 
-- create audiobooks locally instead of relying on a hosted generation workflow
-- clone and reuse narrator voices
-- work chapter by chapter instead of in one giant monolithic run
-- revise text, regenerate only what changed, and keep iterating
-- export finished audiobook files from a self-hosted web interface
+- **macOS and Linux:** `bash` must be installed. The app's `run.sh` is a bash script and does not run under a plain `sh`. macOS and most Linux desktops include bash already.
+- **Windows:** the launcher uses PowerShell and the app's `run.ps1`. Nothing extra is needed.
+- Pinokio's AI bundle, which the launcher asks Pinokio to install.
 
-It is designed to make long-form narration workflows more practical, more private, and easier to own end to end.
+## Menu
 
-## What This Pinokio Launcher Does
+- **Install** clones the app and runs setup, then starts it.
+- **Start** runs the app and shows an **Audiobook Studio** button once it is ready (at `http://127.0.0.1:8123`). To use another port, for example to run beside another copy of Studio, add `AUDIOBOOK_STUDIO_PORT=<port>` to this launcher's `ENVIRONMENT` file (Pinokio's app settings).
+- **Update** downloads the latest app code and reruns setup. It stops with a clear message, and changes nothing, if files in `app/` were edited by hand. It prints the commit it moved from and to, and you can run it again safely if setup fails part way.
+- **Re-run install** repeats setup without downloading new code.
+- **Reset** deletes the `app/` folder (the app code and its environments) and `env/`, so **Install** can set the app up from scratch. **Your library is kept**: it lives in `data/`, beside `app/`. If an older install still has the library inside `app/`, Reset moves it to `data/` first, and if that move cannot finish it stops and deletes nothing. Reset also keeps the XTTS environment, so reinstalling is faster.
+- **Deep reset (environments)** deletes the rebuildable environments and keeps your library and the app code. It removes `app/venv`, `app/.pinokio-python311`, `app/frontend/node_modules`, `env/` and the XTTS environment, printing the size of each as it goes. Start or Re-run install rebuilds them; the XTTS packages download again, which takes a while. Use it when an environment is broken or to reclaim the XTTS disk space.
 
-This repository is the Pinokio wrapper, not the full application source.
+## Where things are stored
 
-### Best For
+| What | Where | Removed by |
+|---|---|---|
+| Your library: projects, voices, engine settings (`plugin_data/`), the database files, logs, trash | `data/` inside this launcher's Pinokio folder | Neither. Only deleting the whole launcher from Pinokio, or deleting `data/` by hand, removes it. Back up `data/` to keep a copy. |
+| App code and environments | `app/` inside this launcher's Pinokio folder | Reset (all of it); Deep reset (environments only) |
+| Engines you added from the Engines page | `app/tts_engines/` (they are code) | Reset. Install them again with **Get**; their settings in `data/plugin_data/` are kept. |
+| XTTS environment | `~/xtts-env` (`%USERPROFILE%\xtts-env` on Windows), or `XTTS_ENV_DIR` if set. By default, any other copy of Audiobook Studio on this computer uses the same folder. | Deep reset |
+| XTTS model download | Pinokio's shared cache: `<Pinokio home>/cache/XDG_DATA_HOME/tts/` | Neither. Other Pinokio apps may share this cache; delete the `tts_models--multilingual--multi-dataset--xtts_v2` folder by hand to reclaim the space. |
+| XTTS voice cache | `~/.cache/audiobook-studio/voices` | Neither. Delete by hand if you no longer need it. |
+| pip download cache | Pinokio's shared cache: `<Pinokio home>/cache/PIP_CACHE_DIR/` | Neither. Pinokio manages it. |
 
-Use this Pinokio version if you want:
+Deleting the launcher from Pinokio removes its folder, `data/` included, but not the XTTS environment or the XTTS voice cache, because they are in your home folder. To get that space back, run **Deep reset** first (it removes the XTTS environment) and delete `~/.cache/audiobook-studio/voices` by hand. The XTTS model in Pinokio's shared cache also stays (see the table).
 
-- the easiest local install path
-- less manual setup
-- a guided launch experience
-- optional demo content for first-time exploration
+### Moving an existing library to `data/`
 
-![App Screenshot](assets/demoproject.png)
+Installs from before `data/` existed kept the library inside `app/`. The first time you Start, Update, Re-run install or Reset with this launcher, it moves each library item (`projects`, `voices`, `plugin_data`, `trash`, `uploads`, `reports`, `logs`, `transient`, `state.json`, the `audiobook_studio.db*` and `studio.db*` files, and the folders only Studio 1.x wrote: `chapters`, `audiobooks`, `samples`, `xtts_audio`, `chapters_out`) from `app/` to `data/`, before the app starts. The move:
 
-If you prefer direct repository control, scripts, or development setup, use the main project repo instead.
+- only renames, on the same disk, so it is quick and never copies;
+- never overwrites: if an item is already in both places (a database counts together with its `-wal` and `-shm` files) it moves nothing and tells you which items to sort out by hand;
+- puts everything back in `app/` if any single move fails, and says so;
+- does nothing on later runs, because nothing is left to move.
 
-It will:
+It waits for an app version that reads `AUDIOBOOK_STUDIO_DATA_DIR`: with an older app it leaves the library in `app/` and says so (Reset still moves it, since Reset is about to delete `app/`). If the library is already in `data/` but the app is too old to read it, Start stops and asks you to Update, rather than opening an empty or demo library. It also refuses a `data` folder that is a link pointing inside `app/`, and on Windows a linked `app` or `data` folder, so a move can never turn into a copy or a later Reset.
 
-- clone the main Audiobook Studio repository
-- run the project’s setup/install flow
-- start the local web app
-- expose the local URL through Pinokio
-- update the install later with a pull + setup pass
-- optionally install demo content on first run
+## Using Studio from your own scripts
 
-## Main Features
+Audiobook Studio has an API that lets other programs use its voices (`/api/v1/tts`). It is off until you turn on **Allow outside apps** in Studio's Settings, which also makes the access key. Every request needs that key.
 
-Audiobook Studio includes:
+List the engines and their status (replace `YOUR_KEY`, and the port if you changed it):
 
-- local voice cloning and reusable narrator profiles
-- chapter-based generation workflows
-- performance and rebuild tools for fixing only the pieces that need work
-- multi-voice narration and dialogue assignment
-- audiobook assembly and export
-- local ownership of project files, voice assets, and generated output
+```bash
+curl -H "Authorization: Bearer YOUR_KEY" http://127.0.0.1:8123/api/v1/tts/engines
+```
 
-## First Run and Demo Content
+```javascript
+const res = await fetch("http://127.0.0.1:8123/api/v1/tts/engines", {
+  headers: { Authorization: "Bearer YOUR_KEY" },
+})
+console.log(await res.json())
+```
 
-On a fresh install, Audiobook Studio can install demo content automatically so new users have something real to explore right away.
+```python
+import requests
 
-The demo library is highly recommended for your first launch. It allows you to:
-- Test voice playback immediately
-- Generate queued audio segments
-- Rebuild partial chapter content
-- Run the final M4B audiobook export
+res = requests.get(
+    "http://127.0.0.1:8123/api/v1/tts/engines",
+    headers={"Authorization": "Bearer YOUR_KEY"},
+)
+print(res.json())
+```
 
-### 1. Opening the Demo Project
-Immediately after installation, the Demo Project will appear in your Library. Open it to access the core production environment.
+The full reference, with the calls that make audio, comes from your own Studio. It needs the key like every other call, so a browser cannot open it directly; fetch it with:
 
-### 2. Exploring Pre-Configured Chapters
-Navigate to the **Chapters tab** within the demo project. The chapters are ready for generation. From here, you can click to instantly listen to segments, place them in the queue, or press *Build Audiobook (M4B)* to assemble the completed work.
+```bash
+curl -H "Authorization: Bearer YOUR_KEY" http://127.0.0.1:8123/api/v1/tts/openapi
+```
 
-![Demo Chapters](assets/demochapters.png)
+The Settings page links to the developer guide.
 
-### 3. Reviewing Setup Voices
-Under the **Voices tab**, you will see all the default pre-cloned narrative voices that were bundled with the demo. They are configured and ready to be used not only in this demo, but automatically in any other project you create.
+## Credits
 
-![Demo Voices](assets/demovoices.png)
-
-## Platform Support
-
-The launcher uses Audiobook Studio’s own startup scripts:
-
-- macOS / Linux: `run.sh`
-- Windows: `run.ps1`
-
-Those scripts handle dependency setup and app startup for the main project.
-
-## Notes
-
-- This repository is the Pinokio launcher layer only.
-- The main source code lives in the Audiobook Studio repo:
-  - [https://github.com/senigami/audiobook-studio](https://github.com/senigami/audiobook-studio)
-- If you want the full project details, docs, and release history, use the main repo and showcase link above.
+Audiobook Studio is made by Steven L. Dunn and published by [Bright Oddity Press](https://brightodditypress.com/).
