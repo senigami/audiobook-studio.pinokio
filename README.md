@@ -117,4 +117,4 @@ The Settings page links to the developer guide.
 
 ## Credits
 
-Audiobook Studio is made by Steven L. Dunn and published by [Bright Oddity Press](https://brightodditypress.com/).
+Audiobook Studio is made by Steven L. Dunn and published by [Bright Oddity Press](https://brightodditypress.com/audiobook-studio/).
