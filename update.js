@@ -7,8 +7,10 @@ const {
   moveLibraryWindows,
 } = require("./shell_common")
 
-// Update the app checkout in app/ and rerun the app's own setup.
-// Order: refuse a checkout with local edits, fetch, fast-forward, report the
+// Update this launcher, then the app checkout in app/, and rerun the app's own
+// setup. The launcher pull comes first so launcher fixes reach existing installs.
+// If it cannot connect, the app step reports that and stops.
+// Order in app/: refuse a checkout with local edits, fetch, fast-forward, report the
 // previous and new commit, move the library out of app/ if it is still there
 // (migrate_library.sh / .ps1), then run setup. Safe to rerun: a second run after a
 // failed setup finds the code already current and retries setup only.
@@ -51,6 +53,12 @@ module.exports = {
     bundle: "ai",
   },
   run: [
+    {
+      method: "shell.run",
+      params: {
+        message: "git pull --ff-only",
+      },
+    },
     {
       method: "shell.run",
       params: {

@@ -1,13 +1,26 @@
 # Audiobook Studio for Pinokio
 
-A Pinokio launcher for [Audiobook Studio](https://github.com/senigami/audiobook-studio), a local-first app for turning manuscripts into finished audiobooks with cloned voices, chapter-by-chapter production and audiobook export.
+**Turn your manuscript into an audiobook with a full cast, on your own computer.**
 
-- **[Install Audiobook Studio with Pinokio](https://beta.pinokio.co/apps/github-com-senigami-audiobook-studio-pinokio)**
-- **[Live showcase with audio samples](https://senigami.github.io/audiobook-studio/)**
-- **[Audiobook Studio wiki](https://github.com/senigami/audiobook-studio/wiki)**
-- **[Main Audiobook Studio project](https://github.com/senigami/audiobook-studio)**
+Audiobook Studio 2.0 is a huge update, 9 months in the making. Write, cast, listen and fix a chapter in one place, and only the lines you change are rendered again. Pinokio sets it all up, with a demo book and voices so you can try it right away.
 
-![Pinokio app page](assets/pinokioinstall.png)
+**[Install with Pinokio](https://beta.pinokio.co/apps/github-com-senigami-audiobook-studio-pinokio)** · **[Hear samples and try the demo](https://senigami.github.io/audiobook-studio/)** · **[Handbook](https://github.com/senigami/audiobook-studio/wiki)** · **[Main project](https://github.com/senigami/audiobook-studio)**
+
+![A chapter open in Audiobook Studio](assets/chapter-editor.jpg)
+
+## Highlights of 2.0
+
+- **Clone voices on your own computer.** The XTTS engine comes with Studio and needs no account or key.
+- **A voice for every character.** Drag across a few words to give a quote its own voice while the narrator keeps the rest.
+- **Fix one line, not the whole chapter.** Change it, press Play, and Studio renders just that line.
+- **Direct the performance.** Mark a line whispered, shouted or afraid, and ElevenLabs voices act it.
+- **Voices with moods.** One voice can be Calm, Angry or Young, each with its own samples.
+- **Add engines like plugins.** Get ElevenLabs or Voxtral from the Engines page (with your own API key), or install a community plugin from its GitHub link. One chapter can mix engines.
+- **Share voices on Hugging Face (early version).** Publish a voice you made, and import voices other Studio users publish. It is brand new, so there is not much to browse yet.
+- **A queue you can trust.** Real progress, drag to reorder, pause, and pick up after a restart.
+- **Finished audiobooks.** Build an `.m4b` from the chapters you pick.
+
+The XTTS model's license covers non-commercial use only. Cloud engines send the text they read to their provider. [Everything new in 2.0](https://github.com/senigami/audiobook-studio/releases/tag/v2.0.0)
 
 ## What this launcher does
 
@@ -19,7 +32,7 @@ The launcher:
 - runs the app's own setup script (`run.sh` on macOS and Linux, `run.ps1` on Windows)
 - installs the demo library (a sample book and its voices) on a fresh install
 - starts the local web app and opens it from the Pinokio menu
-- updates the app later and reruns setup
+- updates itself and the app later and reruns setup
 
 Pinokio is the easiest path for most people. If you want direct control over the scripts and environments, use the main repository instead.
 
@@ -29,11 +42,15 @@ Pinokio is the easiest path for most people. If you want direct control over the
 - **Windows:** the launcher uses PowerShell and the app's `run.ps1`. Nothing extra is needed.
 - Pinokio's AI bundle, which the launcher asks Pinokio to install.
 
+## Updating from Studio 1.x
+
+If you installed before 2.0, **Update** refreshes the app but not this launcher, and the old **Reset** still deletes your library. Don't use Reset until the launcher is new: open a terminal in the folder Pinokio installed this launcher into (inside `<Pinokio home>/api/`), run `git pull`, then click **Update**. From then on, Update refreshes both. (Installed on December 31, 2026? One `git pull` helps you too, though your Reset is already safe.)
+
 ## Menu
 
 - **Install** clones the app and runs setup, then starts it.
 - **Start** runs the app and shows an **Audiobook Studio** button once it is ready (at `http://127.0.0.1:8123`). To use another port, for example to run beside another copy of Studio, add `AUDIOBOOK_STUDIO_PORT=<port>` to this launcher's `ENVIRONMENT` file (Pinokio's app settings).
-- **Update** downloads the latest app code and reruns setup. It stops with a clear message, and changes nothing, if files in `app/` were edited by hand. It prints the commit it moved from and to, and you can run it again safely if setup fails part way.
+- **Update** downloads the latest launcher and app code and reruns setup. It stops with a clear message, and changes nothing in `app/`, if files there were edited by hand. If you edited the launcher's own files, undo that first or the launcher can't update. It prints the commit it moved from and to, and you can run it again safely if setup fails part way.
 - **Re-run install** repeats setup without downloading new code.
 - **Reset** deletes the `app/` folder (the app code and its environments) and `env/`, so **Install** can set the app up from scratch. **Your library is kept**: it lives in `data/`, beside `app/`. If an older install still has the library inside `app/`, Reset moves it to `data/` first, and if that move cannot finish it stops and deletes nothing. Reset also keeps the XTTS environment, so reinstalling is faster.
 - **Deep reset (environments)** deletes the rebuildable environments and keeps your library and the app code. It removes `app/venv`, `app/.pinokio-python311`, `app/frontend/node_modules`, `env/` and the XTTS environment, printing the size of each as it goes. Start or Re-run install rebuilds them; the XTTS packages download again, which takes a while. Use it when an environment is broken or to reclaim the XTTS disk space.

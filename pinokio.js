@@ -1,7 +1,7 @@
 module.exports = {
   version: "3.7",
   title: "Audiobook Studio",
-  description: "Local-first audiobook production with AI voice cloning. Turn a manuscript into a finished audiobook on your own machine, chapter by chapter. Installs with a demo book and voices so you can start right away. Showcase: senigami.github.io/audiobook-studio",
+  description: "Turn your manuscript into an audiobook with a full cast, on your own computer. Version 2.0 is a huge update, 9 months in the making. Clone voices from short samples. Give every character their own voice, even for a few words in a sentence. Change one line and only that line renders again. Add engines like ElevenLabs and Voxtral, or community plugins straight from GitHub. Share the voices you make on Hugging Face (early version). Comes with a demo book and voices to try right away. Showcase: senigami.github.io/audiobook-studio",
   icon: "icon.png",
   menu: async (kernel, info) => {
     const installed = info.exists("app/.git")
