@@ -44,13 +44,13 @@ Pinokio is the easiest path for most people. If you want direct control over the
 
 ## Updating from Studio 1.x
 
-If you installed before 2.0, **Update** refreshes the app but not this launcher, and the old **Reset** still deletes your library. Don't use Reset until the launcher is new: open a terminal in the folder Pinokio installed this launcher into (inside `<Pinokio home>/api/`), run `git pull`, then click **Update**. From then on, Update refreshes both.
+If you installed before 2.0, **Update** refreshes the app but not this launcher, and the old **Reset** still deletes your library. Don't use Reset until the launcher is new: open a terminal in the folder Pinokio installed this launcher into (inside `<Pinokio home>/api/`), run `git pull`, then click **Update**. From then on, Update refreshes both. (Installed on December 31, 2026? One `git pull` helps you too, though your Reset is already safe.)
 
 ## Menu
 
 - **Install** clones the app and runs setup, then starts it.
 - **Start** runs the app and shows an **Audiobook Studio** button once it is ready (at `http://127.0.0.1:8123`). To use another port, for example to run beside another copy of Studio, add `AUDIOBOOK_STUDIO_PORT=<port>` to this launcher's `ENVIRONMENT` file (Pinokio's app settings).
-- **Update** downloads the latest launcher and app code and reruns setup. It stops with a clear message, and changes nothing, if files in `app/` were edited by hand. It prints the commit it moved from and to, and you can run it again safely if setup fails part way.
+- **Update** downloads the latest launcher and app code and reruns setup. It stops with a clear message, and changes nothing in `app/`, if files there were edited by hand. If you edited the launcher's own files, undo that first or the launcher can't update. It prints the commit it moved from and to, and you can run it again safely if setup fails part way.
 - **Re-run install** repeats setup without downloading new code.
 - **Reset** deletes the `app/` folder (the app code and its environments) and `env/`, so **Install** can set the app up from scratch. **Your library is kept**: it lives in `data/`, beside `app/`. If an older install still has the library inside `app/`, Reset moves it to `data/` first, and if that move cannot finish it stops and deletes nothing. Reset also keeps the XTTS environment, so reinstalling is faster.
 - **Deep reset (environments)** deletes the rebuildable environments and keeps your library and the app code. It removes `app/venv`, `app/.pinokio-python311`, `app/frontend/node_modules`, `env/` and the XTTS environment, printing the size of each as it goes. Start or Re-run install rebuilds them; the XTTS packages download again, which takes a while. Use it when an environment is broken or to reclaim the XTTS disk space.
