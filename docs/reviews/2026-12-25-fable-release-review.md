@@ -36,7 +36,7 @@ The three things most worth the owner's time: B1 (a Mac without Python 3.11 prob
 - What: only the bash command is wrapped to print `Stopped (exit code N).`. The Windows command is not, and PowerShell's `exit 1` prints nothing. So after a failed Install on Windows the `when` test is true and Start runs anyway. A failed Start reaches the prompt with no event, and `local.set` then reads `input.event[1]` of nothing. A failure that prints `Error:` (the app's `Fail`) is still caught by Pinokio's built-in handler; a refused library move, a failed clone or a `throw` is not.
 - Fix (UNVERIFIED, needs a Windows run): append `` || echo Stopped (exit ^code 1).`` after the closing quote of each Windows command. The caret keeps the typed command from matching the pattern; `cmd.exe` prints the line without it.
 
-**S2. Update never updates the launcher itself.** Proposal.
+**S2. Update never updates the launcher itself.** Applied 2026-12-31 (issue 3).
 - Where: `update.js:53-64`. Gepeto: "a script to update the launcher AND the app". 82 of 83 example `update.js` files start with a `git pull` step in the launcher folder.
 - What: launcher fixes only reach people who reinstall. The launcher on `main` today has the same gap, so current 1.x users who click Update will get the 2.0 app with the old launcher: no `data/` folder, and the old Reset still deletes their library.
 - Fix: add a first step `{ method: "shell.run", params: { message: "git pull" } }`. Not applied: the running script stays the old one in memory while `migrate_library.sh` on disk is new, and that mix was not run in Pinokio. Also tell 1.x users in the release notes to update the launcher (or reinstall) before they rely on Reset.
@@ -83,7 +83,7 @@ The three things most worth the owner's time: B1 (a Mac without Python 3.11 prob
 
 **N5. Shallow clone.** Proposal. `install.js:16-17`. The full clone is a 162 MiB pack; the 2.0 tree is 54 MiB. `git clone --depth 1` still fast-forwards with `fetch` and `merge --ff-only`.
 
-**N6. A failed clone reports the wrong cause.** Proposal. `install.js:17`. With no network the user reads "app/run.sh was not found. Try Reset". Add `|| { echo 'Install stopped: could not download Audiobook Studio. Check your connection and run Install again.'; exit 1; }` after `git clone` (and the PowerShell equal).
+**N6. A failed clone reports the wrong cause.** Applied 2026-12-31 (issue 3). `install.js:17`. With no network the user reads "app/run.sh was not found. Try Reset". Add `|| { echo 'Install stopped: could not download Audiobook Studio. Check your connection and run Install again.'; exit 1; }` after `git clone` (and the PowerShell equal).
 
 **N7. Two `process.wait` steps where one is enough.** Proposal. `start.js:54-65`. Both poll the same server after uvicorn has said it is listening. Dropping the second changes nothing a user sees. Left alone because Start was tested as it is.
 
@@ -125,7 +125,7 @@ Example lock-in used for this review: `system/examples/mochi` (`start.js`, `rese
 | 1-click install, launch, reset, update | met | `pinokio.js:47-63` |
 | README: what it does, how to use | met | `README.md` |
 | README: API docs in JavaScript, Python and curl | met after `484d8d9` | Was missing (S7). |
-| `update.js` updates the launcher and the app | not met | S2 |
+| `update.js` updates the launcher and the app | met | First step of `update.js` (issue 3) |
 | `reset.js` resets what install created | met | `reset.js`, plus Deep reset (ADR-0003) |
 | Server launcher: `daemon: true` | met | `start.js:28` |
 | Server launcher: `venv` attribute | not met, deliberate | The app's run scripts build the environments (ADR-0002). |
