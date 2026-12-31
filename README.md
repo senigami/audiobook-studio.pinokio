@@ -1,13 +1,26 @@
 # Audiobook Studio for Pinokio
 
-A Pinokio launcher for [Audiobook Studio](https://github.com/senigami/audiobook-studio), a local-first app for turning manuscripts into finished audiobooks with cloned voices, chapter-by-chapter production and audiobook export.
+**Turn your manuscript into an audiobook with a full cast, on your own computer.**
 
-- **[Install Audiobook Studio with Pinokio](https://beta.pinokio.co/apps/github-com-senigami-audiobook-studio-pinokio)**
-- **[Live showcase with audio samples](https://senigami.github.io/audiobook-studio/)**
-- **[Audiobook Studio wiki](https://github.com/senigami/audiobook-studio/wiki)**
-- **[Main Audiobook Studio project](https://github.com/senigami/audiobook-studio)**
+Audiobook Studio 2.0 is a huge update, 9 months in the making. Write, cast, listen and fix a chapter in one place, and only the lines you change are rendered again. Pinokio sets it all up, with a demo book and voices so you can try it right away.
 
-![Pinokio app page](assets/pinokioinstall.png)
+**[Install with Pinokio](https://beta.pinokio.co/apps/github-com-senigami-audiobook-studio-pinokio)** · **[Hear samples and try the demo](https://senigami.github.io/audiobook-studio/)** · **[Handbook](https://github.com/senigami/audiobook-studio/wiki)** · **[Main project](https://github.com/senigami/audiobook-studio)**
+
+![A chapter open in Audiobook Studio](assets/chapter-editor.jpg)
+
+## Highlights of 2.0
+
+- **Clone voices on your own computer.** The XTTS engine comes with Studio and needs no account or key.
+- **A voice for every character.** Drag across a few words to give a quote its own voice while the narrator keeps the rest.
+- **Fix one line, not the whole chapter.** Change it, press Play, and Studio renders just that line.
+- **Direct the performance.** Mark a line whispered, shouted or afraid, and ElevenLabs voices act it.
+- **Voices with moods.** One voice can be Calm, Angry or Young, each with its own samples.
+- **Add engines like plugins.** Get ElevenLabs or Voxtral from the Engines page (with your own API key), or install a community plugin from its GitHub link. One chapter can mix engines.
+- **Share voices on Hugging Face (early version).** Publish a voice you made, and import voices other Studio users publish. It is brand new, so there is not much to browse yet.
+- **A queue you can trust.** Real progress, drag to reorder, pause, and pick up after a restart.
+- **Finished audiobooks.** Build an `.m4b` from the chapters you pick.
+
+The XTTS model's license covers non-commercial use only. Cloud engines send the text they read to their provider. [Everything new in 2.0](https://github.com/senigami/audiobook-studio/releases/tag/v2.0.0)
 
 ## What this launcher does
 
@@ -28,6 +41,10 @@ Pinokio is the easiest path for most people. If you want direct control over the
 - **macOS and Linux:** `bash` must be installed. The app's `run.sh` is a bash script and does not run under a plain `sh`. macOS and most Linux desktops include bash already.
 - **Windows:** the launcher uses PowerShell and the app's `run.ps1`. Nothing extra is needed.
 - Pinokio's AI bundle, which the launcher asks Pinokio to install.
+
+## Updating from Studio 1.x
+
+If you installed before 2.0, **Update** refreshes the app but not this launcher, and the old **Reset** still deletes your library. Don't use Reset until the launcher is new: open a terminal in the folder Pinokio installed this launcher into (inside `<Pinokio home>/api/`), run `git pull`, then click **Update**. From then on, Update refreshes both.
 
 ## Menu
 
